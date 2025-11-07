@@ -1,0 +1,24 @@
+.inspiration-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.inspiration-card {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s;
+  color: white;
+}
+
+.inspiration-card:hover {
+  transform: scale(1.05);
+}

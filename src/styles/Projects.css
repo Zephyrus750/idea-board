@@ -1,0 +1,29 @@
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-card {
+  background: #f9fafb;
+  border-left: 4px solid #667eea;
+  border-radius: 6px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.project-card:hover {
+  background: #f3f4f6;
+  transform: translateX(4px);
+}
+
+.project-name {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.project-status {
+  font-size: 12px;
+  color: #6b7280;
+}
