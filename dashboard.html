@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision Board - Life & Work Dashboard</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        #root {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .header-time {
+            font-size: 18px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #e0e7ff;
+            color: #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #c7d2fe;
+        }
+
+        .dashboard-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            gap: 16px;
+            padding: 16px;
+            overflow: auto;
+        }
+
+        .widget {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .widget-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .widget-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .widget-btn {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            background: #e5e7eb;
+            color: #4b5563;
+            transition: all 0.2s;
+        }
+
+        .widget-btn:hover {
+            background: #d1d5db;
+        }
+
+        .widget-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /* Calendar Styles */
+        .calendar-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .calendar-tab {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #f3f4f6;
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        .calendar-tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .calendar-day:hover {
+            background: #f9fafb;
+            border-color: #667eea;
+        }
+
+        .calendar-day.today {
+            background: #eef2ff;
+            border-color: #667eea;
+            font-weight: 600;
+        }
+
+        .calendar-day-number {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .calendar-events {
+            font-size: 10px;
+            color: #667eea;
+        }
+
+        /* Project Card Styles */
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .project-card {
+            background: #f9fafb;
+            border-left: 4px solid #667eea;
+            border-radius: 6px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .project-card:hover {
+            background: #f3f4f6;
+            transform: translateX(4px);
+        }
+
+        .project-name {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .project-status {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        /* Sticky Notes Styles */
+        .playground {
+            position: relative;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 19px,
+                #e5e7eb 19px,
+                #e5e7eb 20px
+            ),
+            repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 19px,
+                #e5e7eb 19px,
+                #e5e7eb 20px
+            );
+        }
+
+        .sticky-note {
+            position: absolute;
+            width: 200px;
+            min-height: 150px;
+            padding: 12px;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: move;
+            transition: box-shadow 0.2s;
+        }
+
+        .sticky-note:hover {
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .sticky-note.yellow {
+            background: #fef3c7;
+        }
+
+        .sticky-note.pink {
+            background: #fce7f3;
+        }
+
+        .sticky-note.blue {
+            background: #dbeafe;
+        }
+
+        .sticky-note.green {
+            background: #d1fae5;
+        }
+
+        .sticky-note-content {
+            width: 100%;
+            background: transparent;
+            border: none;
+            font-size: 14px;
+            font-family: inherit;
+            resize: none;
+            min-height: 100px;
+            outline: none;
+        }
+
+        .sticky-note-delete {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* List Styles */
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .list-item {
+            display: flex;
+            gap: 8px;
+            padding: 8px;
+            background: #f9fafb;
+            border-radius: 6px;
+            align-items: center;
+        }
+
+        .list-item input[type="text"] {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .list-item-delete {
+            padding: 4px 8px;
+            border: none;
+            background: #fee2e2;
+            color: #dc2626;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* Inspiration Board */
+        .inspiration-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .inspiration-card {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .inspiration-card:hover {
+            transform: scale(1.05);
+        }
+
+        /* Metrics Dashboard */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .modal-body {
+            margin-bottom: 16px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback, useRef } = React;
+
+        // Utility function for local storage
+        const useLocalStorage = (key, initialValue) => {
+            const [value, setValue] = useState(() => {
+                try {
+                    const item = window.localStorage.getItem(key);
+                    return item ? JSON.parse(item) : initialValue;
+                } catch (error) {
+                    console.error(error);
+                    return initialValue;
+                }
+            });
+
+            const setStoredValue = (value) => {
+                try {
+                    setValue(value);
+                    window.localStorage.setItem(key, JSON.stringify(value));
+                } catch (error) {
+                    console.error(error);
+                }
+            };
+
+            return [value, setStoredValue];
+        };
+
+        // Calendar Widget Component
+        const CalendarWidget = () => {
+            const [view, setView] = useState('weekly');
+            const [events, setEvents] = useLocalStorage('calendar-events', []);
+            const [selectedDate, setSelectedDate] = useState(null);
+            const [showModal, setShowModal] = useState(false);
+
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+
+            const getDaysInMonth = (year, month) => {
+                return new Date(year, month + 1, 0).getDate();
+            };
+
+            const getWeekDays = () => {
+                const days = [];
+                const startOfWeek = new Date(today);
+                startOfWeek.setDate(today.getDate() - today.getDay());
+
+                for (let i = 0; i < 7; i++) {
+                    const day = new Date(startOfWeek);
+                    day.setDate(startOfWeek.getDate() + i);
+                    days.push(day);
+                }
+                return days;
+            };
+
+            const isToday = (date) => {
+                return date.toDateString() === today.toDateString();
+            };
+
+            const addEvent = (event) => {
+                setEvents([...events, { ...event, id: Date.now() }]);
+                setShowModal(false);
+            };
+
+            return (
+                <>
+                    <div className="calendar-tabs">
+                        <button
+                            className={`calendar-tab ${view === 'weekly' ? 'active' : ''}`}
+                            onClick={() => setView('weekly')}
+                        >
+                            Weekly
+                        </button>
+                        <button
+                            className={`calendar-tab ${view === 'monthly' ? 'active' : ''}`}
+                            onClick={() => setView('monthly')}
+                        >
+                            Monthly
+                        </button>
+                    </div>
+
+                    <div className="calendar-grid">
+                        {view === 'weekly' ? (
+                            getWeekDays().map((day, idx) => (
+                                <div
+                                    key={idx}
+                                    className={`calendar-day ${isToday(day) ? 'today' : ''}`}
+                                    onClick={() => {
+                                        setSelectedDate(day);
+                                        setShowModal(true);
+                                    }}
+                                >
+                                    <div className="calendar-day-number">
+                                        {day.getDate()}
+                                    </div>
+                                    <div>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day.getDay()]}</div>
+                                </div>
+                            ))
+                        ) : (
+                            Array.from({ length: getDaysInMonth(currentYear, currentMonth) }, (_, i) => (
+                                <div
+                                    key={i}
+                                    className={`calendar-day ${
+                                        new Date(currentYear, currentMonth, i + 1).toDateString() === today.toDateString()
+                                            ? 'today'
+                                            : ''
+                                    }`}
+                                    onClick={() => {
+                                        setSelectedDate(new Date(currentYear, currentMonth, i + 1));
+                                        setShowModal(true);
+                                    }}
+                                >
+                                    <div className="calendar-day-number">{i + 1}</div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    {showModal && (
+                        <EventModal
+                            date={selectedDate}
+                            onClose={() => setShowModal(false)}
+                            onSave={addEvent}
+                        />
+                    )}
+                </>
+            );
+        };
+
+        // Event Modal Component
+        const EventModal = ({ date, onClose, onSave }) => {
+            const [title, setTitle] = useState('');
+            const [description, setDescription] = useState('');
+
+            const handleSave = () => {
+                if (title.trim()) {
+                    onSave({ date: date.toISOString(), title, description });
+                }
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">
+                            Add Event - {date.toLocaleDateString()}
+                        </div>
+                        <div className="modal-body">
+                            <div className="form-group">
+                                <label className="form-label">Title</label>
+                                <input
+                                    type="text"
+                                    className="form-input"
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                    placeholder="Event title"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label className="form-label">Description</label>
+                                <textarea
+                                    className="form-textarea"
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                    placeholder="Event description"
+                                />
+                            </div>
+                        </div>
+                        <div className="modal-footer">
+                            <button className="btn btn-secondary" onClick={onClose}>
+                                Cancel
+                            </button>
+                            <button className="btn btn-primary" onClick={handleSave}>
+                                Save
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Active Projects Widget
+        const ActiveProjectsWidget = () => {
+            const [projects, setProjects] = useLocalStorage('active-projects', []);
+            const [showModal, setShowModal] = useState(false);
+
+            const addProject = (project) => {
+                setProjects([...projects, { ...project, id: Date.now(), status: 'active' }]);
+                setShowModal(false);
+            };
+
+            const deleteProject = (id) => {
+                setProjects(projects.filter(p => p.id !== id));
+            };
+
+            return (
+                <>
+                    <div className="project-list">
+                        {projects.map(project => (
+                            <div key={project.id} className="project-card">
+                                <div className="project-name">{project.name}</div>
+                                <div className="project-status">{project.description}</div>
+                                <div className="project-status">Status: {project.status}</div>
+                            </div>
+                        ))}
+                    </div>
+                    {showModal && (
+                        <ProjectModal
+                            onClose={() => setShowModal(false)}
+                            onSave={addProject}
+                        />
+                    )}
+                </>
+            );
+        };
+
+        // Project Modal
+        const ProjectModal = ({ onClose, onSave }) => {
+            const [name, setName] = useState('');
+            const [description, setDescription] = useState('');
+
+            const handleSave = () => {
+                if (name.trim()) {
+                    onSave({ name, description });
+                }
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">New Project</div>
+                        <div className="modal-body">
+                            <div className="form-group">
+                                <label className="form-label">Project Name</label>
+                                <input
+                                    type="text"
+                                    className="form-input"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    placeholder="Enter project name"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label className="form-label">Description</label>
+                                <textarea
+                                    className="form-textarea"
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                    placeholder="Project description"
+                                />
+                            </div>
+                        </div>
+                        <div className="modal-footer">
+                            <button className="btn btn-secondary" onClick={onClose}>
+                                Cancel
+                            </button>
+                            <button className="btn btn-primary" onClick={handleSave}>
+                                Create
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Idea Playground Widget (Sticky Notes)
+        const IdeaPlaygroundWidget = () => {
+            const [notes, setNotes] = useLocalStorage('sticky-notes', []);
+            const [dragging, setDragging] = useState(null);
+
+            const addNote = () => {
+                const colors = ['yellow', 'pink', 'blue', 'green'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const newNote = {
+                    id: Date.now(),
+                    content: '',
+                    color,
+                    x: Math.random() * 60,
+                    y: Math.random() * 60
+                };
+                setNotes([...notes, newNote]);
+            };
+
+            const updateNote = (id, content) => {
+                setNotes(notes.map(note => note.id === id ? { ...note, content } : note));
+            };
+
+            const deleteNote = (id) => {
+                setNotes(notes.filter(note => note.id !== id));
+            };
+
+            const handleDragStart = (e, note) => {
+                setDragging(note.id);
+            };
+
+            const handleDrag = (e, note) => {
+                if (dragging === note.id && e.clientX && e.clientY) {
+                    const container = e.currentTarget.parentElement;
+                    const rect = container.getBoundingClientRect();
+                    const x = ((e.clientX - rect.left) / rect.width) * 100;
+                    const y = ((e.clientY - rect.top) / rect.height) * 100;
+                    
+                    setNotes(notes.map(n => 
+                        n.id === note.id ? { ...n, x: Math.max(0, Math.min(95, x)), y: Math.max(0, Math.min(85, y)) } : n
+                    ));
+                }
+            };
+
+            return (
+                <div className="playground">
+                    {notes.map(note => (
+                        <div
+                            key={note.id}
+                            className={`sticky-note ${note.color}`}
+                            style={{ left: `${note.x}%`, top: `${note.y}%` }}
+                            draggable
+                            onDragStart={(e) => handleDragStart(e, note)}
+                            onDrag={(e) => handleDrag(e, note)}
+                            onDragEnd={() => setDragging(null)}
+                        >
+                            <button
+                                className="sticky-note-delete"
+                                onClick={() => deleteNote(note.id)}
+                            >
+                                ×
+                            </button>
+                            <textarea
+                                className="sticky-note-content"
+                                value={note.content}
+                                onChange={(e) => updateNote(note.id, e.target.value)}
+                                placeholder="Type your idea..."
+                            />
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+
+        // Project Pipeline Widget
+        const ProjectPipelineWidget = () => {
+            const [items, setItems] = useLocalStorage('project-pipeline', []);
+
+            const addItem = () => {
+                setItems([...items, { id: Date.now(), text: '' }]);
+            };
+
+            const updateItem = (id, text) => {
+                setItems(items.map(item => item.id === id ? { ...item, text } : item));
+            };
+
+            const deleteItem = (id) => {
+                setItems(items.filter(item => item.id !== id));
+            };
+
+            return (
+                <div className="list-container">
+                    {items.map(item => (
+                        <div key={item.id} className="list-item">
+                            <input
+                                type="text"
+                                value={item.text}
+                                onChange={(e) => updateItem(item.id, e.target.value)}
+                                placeholder="Future project idea..."
+                            />
+                            <button
+                                className="list-item-delete"
+                                onClick={() => deleteItem(item.id)}
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+
+        // Inspiration Board Widget
+        const InspirationBoardWidget = () => {
+            const [items, setItems] = useLocalStorage('inspiration-items', []);
+            const [showModal, setShowModal] = useState(false);
+
+            const addItem = (item) => {
+                setItems([...items, { ...item, id: Date.now() }]);
+                setShowModal(false);
+            };
+
+            const colors = [
+                'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+                'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+            ];
+
+            return (
+                <>
+                    <div className="inspiration-grid">
+                        {items.map((item, idx) => (
+                            <div
+                                key={item.id}
+                                className="inspiration-card"
+                                style={{ background: colors[idx % colors.length] }}
+                            >
+                                {item.text}
+                            </div>
+                        ))}
+                    </div>
+                    {showModal && (
+                        <InspirationModal
+                            onClose={() => setShowModal(false)}
+                            onSave={addItem}
+                        />
+                    )}
+                </>
+            );
+        };
+
+        // Inspiration Modal
+        const InspirationModal = ({ onClose, onSave }) => {
+            const [text, setText] = useState('');
+
+            const handleSave = () => {
+                if (text.trim()) {
+                    onSave({ text });
+                }
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">Add Inspiration</div>
+                        <div className="modal-body">
+                            <div className="form-group">
+                                <label className="form-label">Quote / Idea / Link</label>
+                                <textarea
+                                    className="form-textarea"
+                                    value={text}
+                                    onChange={(e) => setText(e.target.value)}
+                                    placeholder="Enter inspirational quote, idea, or link..."
+                                />
+                            </div>
+                        </div>
+                        <div className="modal-footer">
+                            <button className="btn btn-secondary" onClick={onClose}>
+                                Cancel
+                            </button>
+                            <button className="btn btn-primary" onClick={handleSave}>
+                                Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Resources Widget
+        const ResourcesWidget = () => {
+            const [resources, setResources] = useLocalStorage('resources', []);
+
+            const addResource = () => {
+                setResources([...resources, { id: Date.now(), name: '', url: '' }]);
+            };
+
+            const updateResource = (id, field, value) => {
+                setResources(resources.map(r => r.id === id ? { ...r, [field]: value } : r));
+            };
+
+            const deleteResource = (id) => {
+                setResources(resources.filter(r => r.id !== id));
+            };
+
+            return (
+                <div className="list-container">
+                    {resources.map(resource => (
+                        <div key={resource.id} className="list-item">
+                            <input
+                                type="text"
+                                value={resource.name}
+                                onChange={(e) => updateResource(resource.id, 'name', e.target.value)}
+                                placeholder="Resource name"
+                                style={{ flex: 0.4 }}
+                            />
+                            <input
+                                type="text"
+                                value={resource.url}
+                                onChange={(e) => updateResource(resource.id, 'url', e.target.value)}
+                                placeholder="URL"
+                                style={{ flex: 0.6 }}
+                            />
+                            <button
+                                className="list-item-delete"
+                                onClick={() => deleteResource(resource.id)}
+                            >
+                                ×
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+
+        // Key Metrics Widget
+        const KeyMetricsWidget = () => {
+            const [metrics, setMetrics] = useLocalStorage('key-metrics', [
+                { id: 1, label: 'Tasks Done', value: 0 },
+                { id: 2, label: 'Projects Active', value: 0 },
+                { id: 3, label: 'Ideas Captured', value: 0 },
+                { id: 4, label: 'Days Streak', value: 0 }
+            ]);
+
+            const updateMetric = (id, value) => {
+                setMetrics(metrics.map(m => m.id === id ? { ...m, value } : m));
+            };
+
+            return (
+                <div className="metrics-grid">
+                    {metrics.map(metric => (
+                        <div key={metric.id} className="metric-card">
+                            <div
+                                className="metric-value"
+                                contentEditable
+                                suppressContentEditableWarning
+                                onBlur={(e) => updateMetric(metric.id, e.target.textContent)}
+                            >
+                                {metric.value}
+                            </div>
+                            <div className="metric-label">{metric.label}</div>
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+
+        // Main Widget Component
+        const Widget = ({ title, type, gridArea, onAddClick }) => {
+            const renderContent = () => {
+                switch (type) {
+                    case 'calendar':
+                        return <CalendarWidget />;
+                    case 'projects':
+                        return <ActiveProjectsWidget />;
+                    case 'playground':
+                        return <IdeaPlaygroundWidget />;
+                    case 'pipeline':
+                        return <ProjectPipelineWidget />;
+                    case 'inspiration':
+                        return <InspirationBoardWidget />;
+                    case 'resources':
+                        return <ResourcesWidget />;
+                    case 'metrics':
+                        return <KeyMetricsWidget />;
+                    default:
+                        return <div>Widget content</div>;
+                }
+            };
+
+            return (
+                <div className="widget" style={{ gridArea }}>
+                    <div className="widget-header">
+                        <div className="widget-title">{title}</div>
+                        <div className="widget-actions">
+                            {onAddClick && (
+                                <button className="widget-btn" onClick={onAddClick}>
+                                    + Add
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                    <div className="widget-content">
+                        {renderContent()}
+                    </div>
+                </div>
+            );
+        };
+
+        // Main Dashboard Component
+        const Dashboard = () => {
+            const [currentTime, setCurrentTime] = useState(new Date());
+
+            useEffect(() => {
+                const timer = setInterval(() => setCurrentTime(new Date()), 60000);
+                return () => clearInterval(timer);
+            }, []);
+
+            const formatTime = (date) => {
+                return date.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                });
+            };
+
+            const formatDate = (date) => {
+                return date.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+            };
+
+            const handleExport = () => {
+                const data = {};
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    data[key] = localStorage.getItem(key);
+                }
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `dashboard-backup-${Date.now()}.json`;
+                a.click();
+            };
+
+            return (
+                <>
+                    <div className="header">
+                        <div>
+                            <h1>Vision Board</h1>
+                        </div>
+                        <div className="header-controls">
+                            <div className="header-time">
+                                {formatDate(currentTime)} • {formatTime(currentTime)}
+                            </div>
+                            <button className="btn btn-secondary" onClick={handleExport}>
+                                Export Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                        <Widget
+                            title="Calendar"
+                            type="calendar"
+                            gridArea="1 / 1 / 4 / 5"
+                        />
+                        <Widget
+                            title="Active Projects"
+                            type="projects"
+                            gridArea="1 / 5 / 3 / 9"
+                        />
+                        <Widget
+                            title="Key Metrics"
+                            type="metrics"
+                            gridArea="1 / 9 / 3 / 13"
+                        />
+                        <Widget
+                            title="Idea Playground"
+                            type="playground"
+                            gridArea="4 / 1 / 7 / 7"
+                        />
+                        <Widget
+                            title="Project Pipeline"
+                            type="pipeline"
+                            gridArea="3 / 5 / 5 / 9"
+                        />
+                        <Widget
+                            title="Inspiration Board"
+                            type="inspiration"
+                            gridArea="3 / 9 / 5 / 13"
+                        />
+                        <Widget
+                            title="Resources & Links"
+                            type="resources"
+                            gridArea="5 / 9 / 7 / 13"
+                        />
+                        <Widget
+                            title="Quick Notes"
+                            type="pipeline"
+                            gridArea="5 / 7 / 7 / 9"
+                        />
+                    </div>
+                </>
+            );
+        };
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+</body>
+</html>
